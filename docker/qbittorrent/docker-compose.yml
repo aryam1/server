@@ -30,7 +30,7 @@ services:
       - traefik.http.routers.mousehole.service=mousehole
 
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:latest
+    image: lscr.io/linuxserver/qbittorrent:5.2.4
     container_name: qbittorrent
     network_mode: "service:gluetun"    # KEY: shares gluetun's network namespace
     environment:
