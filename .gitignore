@@ -35,6 +35,10 @@ docker/audiobooks/audiobookshelf/podcasts/
 *.backup
 *.bak
 
+# Python
+.venv/
+uv.lock
+
 # Temporary files
 *.tmp
 /docker/traefik/data/acme.json
