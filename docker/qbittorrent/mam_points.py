@@ -29,8 +29,8 @@ def get_user_data():
     data = r.json()
     return {
         "classname": data["classname"],
-        "unsat_count": data["unsat"]["count"],
-        "unsat_limit": data["unsat"]["limit"],
+        "unsat_count": data["snatch_summary"]["unsat"]["count"],
+        "unsat_limit": data["snatch_summary"]["unsat"]["limit"],
     }
 
 
@@ -66,7 +66,30 @@ def add_torrent(dl_hash, name):
         "category": "MAM Points Farm",
         "cookie": MAM_HEADERS["cookie"],
     })
-    print(f"Added: {name}")
+    #print(f"Added: {name}")
+
+def spend_points():
+    '''
+    Spends MAM points on VIP and upload credit
+    '''
+    r = requests.get(
+        "https://www.myanonamouse.net/json/bonusBuy.php",
+        params={"spendtype": "VIP","duration":"max"},
+        headers=MAM_HEADERS,
+    )
+    data = r.json()
+    weeks = data["amount"] if data["success"] == True else 0
+
+    r = requests.get(
+        "https://www.myanonamouse.net/json/bonusBuy.php",
+        params={"spendtype": "upload","amount":"Max Affordable "},
+        headers=MAM_HEADERS,
+    )
+    data = r.json()
+    upload = data["amount"] if data["success"] == True else 0
+    return (weeks,upload)
+
+
 
 if __name__ == "__main__":
     user = get_user_data()
@@ -92,3 +115,5 @@ if __name__ == "__main__":
         page += 1
         print(f"Added {added} torrents")
     print(f"Done. Added {added} torrents.\n")
+    result = spend_points()
+    print(f"{result[0]} Weeks of VIP and {result[1]} GB of upload purchased")
