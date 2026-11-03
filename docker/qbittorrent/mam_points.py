@@ -1,11 +1,10 @@
-import requests
-import re
-
 import os
-from dotenv import load_dotenv
-
+import re
 from datetime import datetime
 from time import sleep
+
+import requests
+from dotenv import load_dotenv
 
 print(f"\n{'='*40}")
 print(f"Run started: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}")
@@ -60,8 +59,8 @@ def get_existing_mam_ids():
             ids.add(int(match.group(1)))
     return ids
 
-def add_torrent(dl_hash, name):
-    requests.post(f"{QB_HOST}/api/v2/torrents/add", data={
+def add_torrent(dl_hash,name):
+    _ = requests.post(f"{QB_HOST}/api/v2/torrents/add", data={
         "urls": f"https://www.myanonamouse.net/tor/download.php/{dl_hash}",
         "category": "MAM Points Farm",
         "cookie": MAM_HEADERS["cookie"],
@@ -97,7 +96,7 @@ if __name__ == "__main__":
     print(f"Class: {user['classname']} | Unsat: {user['unsat_count']}/{user['unsat_limit']}")
     
     # Keeps 10% of slots free for desired torrents
-    slots_available = int(0.9*(user["unsat_limit"] - user["unsat_count"])) 
+    slots_available = int(0.9*user["unsat_limit"]) - user["unsat_count"]
     page = 0
     existing = get_existing_mam_ids()
     added = 0
