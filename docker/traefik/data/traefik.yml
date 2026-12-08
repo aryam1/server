@@ -6,19 +6,27 @@ accessLog:
   filePath: "/var/log/traefik/access.log"
   format: json
   bufferingSize: 100
-  filters:
-    statusCodes:
-      - "200-299"
-      - "400-599"
-    retryAttempts: true
-    minDuration: "10ms"
+  # No filters: they are OR'd, so the old status/minDuration filter silently dropped fast 3xx
+  # (incl. 304s from returning visitors). Volume is small; the traffic dashboard wants everything.
   fields:
     defaultMode: keep
+    names:
+      StartLocal: drop # duplicate of StartUTC (server runs in UTC)
     headers:
-      defaultMode: drop
+      defaultMode: drop # never log Authorization / Cookie
       names:
         User-Agent: keep
+        Referer: keep
+        Sec-Fetch-Dest: keep # "document" = a real page navigation
+        Content-Type: keep # response type, tells pages from assets
         Cf-Ipcountry: keep
+        Cf-Connecting-Ip: keep # real visitor IP behind Cloudflare
+        Cf-Ray: keep
+        # need Cloudflare > Rules > Managed Transforms > "Add visitor location headers"
+        Cf-Ipcity: keep
+        Cf-Region: keep
+        Cf-Iplatitude: keep
+        Cf-Iplongitude: keep
 
 log:
   level: INFO

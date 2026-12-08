@@ -16,16 +16,23 @@ QB_HOST = "https://qb.aryam.dev"
 
 MAM_HEADERS = {"cookie": f"mam_id={os.getenv("MAM_COOKIE")}"}
 
+
+MAM = requests.Session()
+MAM.headers["cookie"] = f"mam_id={os.getenv('MAM_COOKIE')}"
+MAM.proxies = {"http": "http://127.0.0.1:8888", "https": "http://127.0.0.1:8888"}
+
 def get_user_data():
     '''
     Fetches user data from MAM to determine free unsatisfied slots
     '''
-    r = requests.get(
+    r = MAM.get(
         "https://www.myanonamouse.net/jsonLoad.php",
         params={"snatch_summary": "true"},
-        headers=MAM_HEADERS,
     )
-    data = r.json()
+    try:    
+        data = r.json()
+    except requests.exceptions.JSONDecodeError as e:
+        raise RuntimeError(f"Non-JSON response ({r.status_code}): {r.text!r}") from e
     return {
         "classname": data["classname"],
         "unsat_count": data["snatch_summary"]["unsat"]["count"],
@@ -37,9 +44,8 @@ def get_torrents(page=0):
     '''
     Gets smallest torrents
     '''
-    r = requests.post(
+    r = MAM.post(
         "https://www.myanonamouse.net/tor/js/loadSearchJSONbasic.php",
-        headers=MAM_HEADERS,
         data={
             "tor[sortType]": "sizeAsc",
             "tor[searchType]": "active",
@@ -65,24 +71,21 @@ def add_torrent(dl_hash,name):
         "category": "MAM Points Farm",
         "cookie": MAM_HEADERS["cookie"],
     })
-    #print(f"Added: {name}")
 
 def spend_points():
     '''
     Spends MAM points on VIP and upload credit
     '''
-    r = requests.get(
+    r = MAM.get(
         "https://www.myanonamouse.net/json/bonusBuy.php",
         params={"spendtype": "VIP","duration":"max"},
-        headers=MAM_HEADERS,
     )
     data = r.json()
     weeks = data["amount"] if data["success"] == True else 0
 
-    r = requests.get(
+    r = MAM.get(
         "https://www.myanonamouse.net/json/bonusBuy.php",
         params={"spendtype": "upload","amount":"Max Affordable "},
-        headers=MAM_HEADERS,
     )
     data = r.json()
     upload = data["amount"] if data["success"] == True else 0
@@ -97,12 +100,12 @@ if __name__ == "__main__":
     
     # Keeps 10% of slots free for desired torrents
     slots_available = int(0.9*user["unsat_limit"]) - user["unsat_count"]
+    target = slots_available
     page = 0
     existing = get_existing_mam_ids()
     added = 0
     while slots_available > 0:
         torrents = get_torrents(page)
-        print(f"Fetched page {page}")
         for t in torrents:
             if not slots_available: break
             if (t["id"] in existing) or t["dl"] == None:
@@ -110,9 +113,8 @@ if __name__ == "__main__":
             add_torrent(t["dl"], t["title"])
             added += 1
             slots_available -= 1
-            sleep(1)
+            print(f"\rPage {page} | Added {added}/{target}", end="", flush=True)
         page += 1
-        print(f"Added {added} torrents")
-    print(f"Done. Added {added} torrents.\n")
+    print(f"\nDone. Added {added} torrents.\n")
     result = spend_points()
     print(f"{result[0]} Weeks of VIP and {result[1]} GB of upload purchased")

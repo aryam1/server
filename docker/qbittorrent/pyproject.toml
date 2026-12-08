@@ -10,4 +10,5 @@ dependencies = [
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
+    "marimo>=0.26.1",
 ]

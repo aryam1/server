@@ -12,11 +12,15 @@ services:
       - NET_ADMIN
     devices:
       - /dev/net/tun:/dev/net/tun
+    ports:
+      - 127.0.0.1:8888:8888
     environment:
       - VPN_SERVICE_PROVIDER=nordvpn
       - SERVER_COUNTRIES=Netherlands
+      - SERVER_CITIES=Amsterdam
       - VPN_TYPE=wireguard
       - WIREGUARD_PRIVATE_KEY=${NORDVPN_PRIVATE_KEY}
+      - HTTPPROXY=on
     restart: unless-stopped
     labels:
       - traefik.enable=true
