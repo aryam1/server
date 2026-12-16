@@ -80,15 +80,23 @@ def spend_points():
         "https://www.myanonamouse.net/json/bonusBuy.php",
         params={"spendtype": "VIP","duration":"max"},
     )
-    data = r.json()
-    weeks = data["amount"] if data["success"] == True else 0
-
+    try:
+        data = r.json()
+        weeks = data["amount"] if data["success"] == True else 0
+    except requests.exceptions.JSONDecodeError as e:
+        raise RuntimeError(f"Non-JSON response ({r.status_code}): {r.text!r}") from e
+    
     r = MAM.get(
         "https://www.myanonamouse.net/json/bonusBuy.php",
         params={"spendtype": "upload","amount":"Max Affordable "},
     )
-    data = r.json()
-    upload = data["amount"] if data["success"] == True else 0
+    
+    try:
+        data = r.json()
+        upload = data["amount"] if data["success"] == True else 0
+    except requests.exceptions.JSONDecodeError as e:
+        raise RuntimeError(f"Non-JSON response ({r.status_code}): {r.text!r}") from e
+        
     return (weeks,upload)
 
 
@@ -111,6 +119,7 @@ if __name__ == "__main__":
             if (t["id"] in existing) or t["dl"] == None:
                 continue
             add_torrent(t["dl"], t["title"])
+            sleep(1)
             added += 1
             slots_available -= 1
             print(f"\rPage {page} | Added {added}/{target}", end="", flush=True)
@@ -118,3 +127,4 @@ if __name__ == "__main__":
     print(f"\nDone. Added {added} torrents.\n")
     result = spend_points()
     print(f"{result[0]} Weeks of VIP and {result[1]} GB of upload purchased")
+
