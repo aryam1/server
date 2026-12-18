@@ -165,10 +165,9 @@ server/
 │   └── setup-ssh.sh
 ├── configs/
 │   └── ssh/sshd_config        # Hardened SSH configuration
-├── websites/                  # Static portfolio served by the site container
 └── docker/                    # One compose project per service
     ├── traefik/               # .env, data/traefik.yml, data/acme.json, logs/
-    ├── site/                  # nginx:alpine, default.conf (prod), nocache.conf (dev)
+    ├── site/                  # builds ~/Projects/aryam.dev into an image; nocache.conf (dev)
     ├── audiobooks/            # Audiobookshelf, green proxy, ReadMeABook
     ├── filebrowser/
     ├── prowlarr/
@@ -179,7 +178,7 @@ server/
     └── goatcounter/
 ```
 
-The `site` container serves `/server/websites` read-only and proxies `/count` and `/count.js` to GoatCounter, allowlisting only specific `ref` query values (see `docker/site/default.conf`).
+The portfolio lives in its own repo at `~/Projects/aryam.dev`, which owns its Dockerfile and nginx config (including the `/count` and `/count.js` GoatCounter proxy and its `ref` allowlist). `docker/site` builds that checkout into the `site` image (`docker compose up -d --build site`) and adds the Traefik routing; `site-dev` serves the checkout's `dist/` live for `dev.aryam.dev`.
 
 ## Maintenance
 
