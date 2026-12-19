@@ -1,0 +1,32 @@
+---
+networks:
+  proxy:
+    external: true
+
+# The dashboard's code and Dockerfile live in their own repo; this file only
+# decides how it runs here (route, mounts, data). Deploy: docker compose up -d --build
+services:
+  traffic:
+    build: /home/arya/Projects/traffic
+    image: traffic:local
+    pull_policy: build
+    container_name: traffic
+    restart: unless-stopped
+    networks:
+      - proxy
+    group_add:
+      - "${DOCKER_GID:-988}" # read the Docker socket for container logs (stat -c %g /var/run/docker.sock)
+    environment:
+      - TZ=Europe/London
+      - SITE_HOSTS=aryam.dev
+      - TRAFFIC_LOGS=/logs/access.log*
+    volumes:
+      - /server/docker/traefik/logs:/logs:ro
+      - ./data:/data # SQLite + GeoIP databases; derived, safe to delete (rebuilds from the logs)
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 512m
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.traffic.rule=Host(`traffic.aryam.dev`)
+      - traefik.http.routers.traffic.entrypoints=private
+      - traefik.http.services.traffic.loadbalancer.server.port=8080

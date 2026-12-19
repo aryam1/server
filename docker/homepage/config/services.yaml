@@ -62,6 +62,11 @@
         href: https://traf.aryam.dev
         description: Traefik
         container: traf
+    - traffic:
+        icon: mdi-chart-box-outline-#2a78d6
+        href: https://traffic.aryam.dev
+        description: Traffic & visits
+        container: traffic
     - goatcounter:
         icon: sh-goatcounter
         href: https://stats.aryam.dev

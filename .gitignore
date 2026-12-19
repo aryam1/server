@@ -45,3 +45,4 @@ uv.lock
 
 # Readmeabook
 /docker/audiobooks/readmeabook/*
+/docker/traffic/data
