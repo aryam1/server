@@ -30,7 +30,8 @@ services:
       - proxy
 
   # dev.aryam.dev (Tailscale only): same nginx config, but serves the checkout's
-  # dist/ live, so `uv run build.py` in the repo is all it takes to preview.
+  # dist/ live. site-dev-watch rebuilds it on every save, so edits show up on a
+  # reload with nothing to run by hand.
   site-dev:
     build: *site-repo
     image: aryam-site-dev
@@ -46,3 +47,19 @@ services:
       - traefik.http.services.site-dev.loadbalancer.server.port=80
     networks:
       - proxy
+
+  # Runs `build.py --watch` against the checkout for site-dev. A broken edit
+  # leaves the last good build up and logs the error (docker logs site-dev-watch).
+  site-dev-watch:
+    image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+    container_name: site-dev-watch
+    restart: unless-stopped
+    user: "1000:1000"
+    working_dir: /srv/site
+    environment:
+      UV_CACHE_DIR: /tmp/uv-cache
+      UV_PROJECT_ENVIRONMENT: /tmp/venv # leave the checkout's own .venv alone
+      PYTHONUNBUFFERED: "1"
+    command: ["uv", "run", "--frozen", "--no-dev", "build.py", "--watch"]
+    volumes:
+      - /home/arya/Projects/aryam.dev:/srv/site
