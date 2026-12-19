@@ -67,11 +67,6 @@
         href: https://traffic.aryam.dev
         description: Traffic & visits
         container: traffic
-    - goatcounter:
-        icon: sh-goatcounter
-        href: https://stats.aryam.dev
-        description: GoatCounter
-        container: goatcounter
     - "dev site":
         icon: https://dev.aryam.dev/assets/favicon.svg
         href: https://dev.aryam.dev
