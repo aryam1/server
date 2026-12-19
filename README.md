@@ -26,7 +26,6 @@ Single-VPS infrastructure-as-code for Ubuntu. Shell scripts provision the OS; Do
 | Homepage | `homepage` | `home.aryam.dev` | private |
 | Dozzle (logs) | `dozzle` | `logs.aryam.dev` | private |
 | Dockhand | `dockhand` | `dockhand.aryam.dev` | private |
-| GoatCounter | `goatcounter` | `stats.aryam.dev` | private |
 | Traefik dashboard | `traf` | Tailscale entrypoint | private |
 
 qBittorrent and Mousehole share Gluetun's network namespace, so all their traffic exits through NordVPN (WireGuard, Netherlands).
@@ -174,11 +173,10 @@ server/
     ├── qbittorrent/           # gluetun + qbittorrent + mousehole
     ├── homepage/
     ├── dozzle/
-    ├── dockhand/
-    └── goatcounter/
+    └── dockhand/
 ```
 
-The portfolio lives in its own repo at `~/Projects/aryam.dev`, which owns its Dockerfile and nginx config (including the `/count` and `/count.js` GoatCounter proxy and its `ref` allowlist). `docker/site` builds that checkout into the `site` image (`docker compose up -d --build site`) and adds the Traefik routing; `site-dev` serves the checkout's `dist/` live for `dev.aryam.dev`.
+The portfolio lives in its own repo at `~/Projects/aryam.dev`, which owns its Dockerfile and nginx config. `docker/site` builds that checkout into the `site` image (`docker compose up -d --build site`) and adds the Traefik routing; `site-dev` serves the checkout's `dist/` live for `dev.aryam.dev`.
 
 ## Maintenance
 
