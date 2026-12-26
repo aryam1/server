@@ -27,11 +27,14 @@ services:
     init: true
     volumes:
       - ./data:/app/data
+      - /mnt/storagebox/audiobooks:/abs-library:ro
     environment:
       # If true, Swagger will be available at http[s]://server:port/docs
       - SHOW_SWAGGER=true
       - LOG_LEVEL=info
       - SERVER_ENDPOINT=http://abs:80
+      - ABS_LIBRARY_PATH_MAP=/audiobooks:/abs-library
+      - PERSONAL_HOST=true
     restart: unless-stopped
     labels:
       - traefik.enable=true
