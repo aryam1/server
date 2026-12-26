@@ -1,3 +1,4 @@
+import argparse
 import os
 import re
 from datetime import datetime
@@ -5,10 +6,6 @@ from time import sleep
 
 import requests
 from dotenv import load_dotenv
-
-print(f"\n{'='*40}")
-print(f"Run started: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}")
-print('='*40)
 
 _ = load_dotenv()
 
@@ -96,16 +93,20 @@ def spend_points():
         upload = data["amount"] if data["success"] == True else 0
     except requests.exceptions.JSONDecodeError as e:
         raise RuntimeError(f"Non-JSON response ({r.status_code}): {r.text!r}") from e
-        
+
+    print(f"{weeks} Weeks of VIP and {upload} GB of upload purchased")
     return (weeks,upload)
 
 
 
-if __name__ == "__main__":
+def download():
+    '''
+    Fills free unsatisfied slots with the smallest active torrents
+    '''
     user = get_user_data()
-    
+
     print(f"Class: {user['classname']} | Unsat: {user['unsat_count']}/{user['unsat_limit']}")
-    
+
     # Keeps 10% of slots free for desired torrents
     slots_available = int(0.9*user["unsat_limit"]) - user["unsat_count"]
     target = slots_available
@@ -114,6 +115,9 @@ if __name__ == "__main__":
     added = 0
     while slots_available > 0:
         torrents = get_torrents(page)
+        if not torrents:
+            print(f"\nRan out of torrents on page {page}.", end="")
+            break
         for t in torrents:
             if not slots_available: break
             if (t["id"] in existing) or t["dl"] == None:
@@ -125,6 +129,29 @@ if __name__ == "__main__":
             print(f"\rPage {page} | Added {added}/{target}", end="", flush=True)
         page += 1
     print(f"\nDone. Added {added} torrents.\n")
-    result = spend_points()
-    print(f"{result[0]} Weeks of VIP and {result[1]} GB of upload purchased")
 
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Farm MAM bonus points and spend them.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--full", dest="mode", action="store_const", const="full",
+                      help="download torrents, then buy VIP/upload (default)")
+    mode.add_argument("--download", dest="mode", action="store_const", const="download",
+                      help="only add torrents to free unsatisfied slots")
+    mode.add_argument("--buy", dest="mode", action="store_const", const="buy",
+                      help="only spend points on VIP and upload credit")
+    parser.set_defaults(mode="full")
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    args = parse_args()
+
+    print(f"\n{'='*40}")
+    print(f"Run started: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')} ({args.mode})")
+    print('='*40)
+
+    if args.mode in ("full", "download"):
+        download()
+    if args.mode in ("full", "buy"):
+        spend_points()
